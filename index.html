@@ -78,6 +78,7 @@ try{var r=JSON.parse(localStorage.getItem(KEY));if(r)for(var k in r)S[k]=r[k]}ca
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')}catch(e){}
+setTimeout(function(){if(!S.name)askName()},500);
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function m(n){return Math.round(n).toLocaleString('fr-FR')+' GNF'}
@@ -117,7 +118,7 @@ var re=sk('recu'),ep=sk('epargne'),ma=sk('manger'),au=sk('autre');
 var ven=sm(S.sales.filter(inP),function(x){return x.total}),benV=sm(S.sales.filter(inP),function(x){return x.total-(x.cost||0)}),enc=0;S.sales.forEach(function(s){s.p.forEach(function(p){if(inP(p))enc+=p.amt})});
 var arec=sm(S.sales,function(x){return x.total-paid(x)})+sm(S.cc,function(x){return x.total-paid(x)}),dette=sm(S.debts,function(x){return x.total-paid(x)}),pr=sm(S.proj,paid);
 var epT=sm(S.sol.filter(function(x){return x.k==='epargne'}));
-return '<div class="greet"><div>Bienvenue 👋</div><h1>Jean Joseph Kolie</h1><div class="mu">Mes finances</div></div><div class="hero"><div class="mu">Épargne totale</div><div class="big">'+m(epT)+'</div><div class="mu">À recevoir des clients : '+m(arec)+'</div><div class="seg"><button class="'+(per==='mois'?'on':'')+'" onclick="per=\'mois\';draw()">Ce mois</button><button class="'+(per==='tout'?'on':'')+'" onclick="per=\'tout\';draw()">Tout</button></div></div>'+
+return '<div class="greet"><div>Bienvenue 👋</div><h1 onclick="askName()">'+esc(S.name||'Votre nom')+'</h1><div class="mu">Mes finances · touchez le nom pour le changer</div></div><div class="hero"><div class="mu">Épargne totale</div><div class="big">'+m(epT)+'</div><div class="mu">À recevoir des clients : '+m(arec)+'</div><div class="seg"><button class="'+(per==='mois'?'on':'')+'" onclick="per=\'mois\';draw()">Ce mois</button><button class="'+(per==='tout'?'on':'')+'" onclick="per=\'tout\';draw()">Tout</button></div></div>'+
 '<div class="grid">'+tile('📶 Wifi entrant',m(wi),'pos')+tile('📶 Wifi consommé',m(wo),'neg')+tile('📶 Reste wifi',m(wi-wo),f(wi-wo))+tile('💼 Reste solde',m(re-ep-ma-au),f(re-ep-ma-au),'Reçue '+m(re))+tile('🛍️ Bénéfice ventes',m(benV),f(benV),'Ventes '+m(ven))+tile('💳 Mes crédits',m(dette),'neg','restant à payer')+'</div>'+
 '<div class="card"><h2>🎯 Projets</h2>'+(S.proj.length?S.proj.map(function(p){return '<div><b>'+esc(p.name)+'</b><div class="mu">'+m(paid(p))+' / '+m(p.total)+'</div>'+prog(p)+'</div>'}).join(''):'<div class="mu">Aucun projet pour le moment</div>')+'</div>'}
 function wifi(){return S.zones.map(function(n,i){var a=S.zt.filter(function(x){return x.zone===i}),e=sm(a.filter(function(x){return x.t==='in'})),o=sm(a.filter(function(x){return x.t==='out'}));
@@ -195,6 +196,7 @@ function saveNote(){var n=curNote();if(!n)return;n.title=$('nt').value;n.body=$(
 function closeNote(){var n=curNote();if(n&&!n.title&&!n.body)S.notes=S.notes.filter(function(x){return x!==n});save();NC=null;$('ned').classList.remove('on');draw()}
 function pinNote(){var n=curNote();n.pin=n.pin?0:1;$('npin').style.opacity=n.pin?1:.45;save()}
 function delNote(){if(!ND){ND=1;$('ndel').textContent='Supprimer ?';setTimeout(function(){ND=0;$('ndel').textContent='🗑️'},3000);return}ND=0;$('ndel').textContent='🗑️';S.notes=S.notes.filter(function(x){return x.id!==NC});save();NC=null;$('ned').classList.remove('on');draw()}
+function askName(){openForm('Bienvenue ! Votre nom ou surnom',[{k:'n',l:'Nom affiché sur l\'accueil (ex. JJK)',t:'text',r:1,v:S.name||''}],function(v){S.name=v.n.trim()})}
 function typesAll(cur){var a=S.types.slice();if(cur&&a.indexOf(cur)<0)a.push(cur);return a.map(function(t){return[t,t]})}
 function edt(c,id){var x=S[c].filter(function(y){return y.id===id})[0];if(!x)return;
 var D=function(v){return{k:'date',l:'Date',t:'date',v:v}},F,cb;
